@@ -5,7 +5,7 @@ on:
     branches:
       - main
   schedule:
-    - cron: "7 * * * * *"
+    - cron: "7 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -29,6 +29,15 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v7
+
+      - name: Build DMIT services
+        run: node scripts/dmit-services.mjs
+
+      - name: Show DMIT services result
+        if: always()
+        run: |
+          echo "===== data/dmit-services.json ====="
+          cat data/dmit-services.json
 
       - name: Probe Telegram globally
         run: node scripts/telegram-global-probe.mjs
