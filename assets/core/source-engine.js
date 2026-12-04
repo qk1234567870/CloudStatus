@@ -1,12 +1,12 @@
 /* Source priority, fetching, merge and fallback orchestration */
-import {fetchJson,fetchText,fetchReader} from "./network.js?v=105.0.0";
-import {explicitStatus,CLOSED_EVENT_STATUSES,normalizeResult,activeEventCount,mergeEvents} from "./events.js?v=105.0.0";
-import {PARSER_UTILS} from "../parsers/utils.js?v=105.0.0";
-import {statuspageAdapter} from "../parsers/statuspage.js?v=105.0.0";
-import {gcpAdapter} from "../parsers/google.js?v=105.0.0";
-import {rssAdapter} from "../parsers/rss.js?v=105.0.0";
-import {appleStructuredAdapter,fetchAppleJson,parseAppleBackup} from "../parsers/apple.js?v=105.0.0";
-import {parseReader} from "../parsers/reader.js?v=105.0.0";
+import {fetchJson,fetchText,fetchReader} from "./network.js?v=106.0.0";
+import {explicitStatus,CLOSED_EVENT_STATUSES,normalizeResult,activeEventCount,mergeEvents} from "./events.js?v=106.0.0";
+import {PARSER_UTILS} from "../parsers/utils.js?v=106.0.0";
+import {statuspageAdapter} from "../parsers/statuspage.js?v=106.0.0";
+import {gcpAdapter} from "../parsers/google.js?v=106.0.0";
+import {rssAdapter} from "../parsers/rss.js?v=106.0.0";
+import {appleStructuredAdapter,fetchAppleJson,parseAppleBackup} from "../parsers/apple.js?v=106.0.0";
+import {parseReader} from "../parsers/reader.js?v=106.0.0";
 
 export async function runSource(source,service) {
     // A source without its own URL inherits the service's official page.
@@ -34,16 +34,36 @@ export async function runSource(source,service) {
       var unresolvedData=settled[0].status==="fulfilled" ? settled[0].value : null;
       var historyData=settled[1].status==="fulfilled" ? settled[1].value : null;
       if(!unresolvedData && !historyData) throw new Error("Status API unavailable");
-      var activeIncidents=unresolvedData && Array.isArray(unresolvedData.incidents) ? unresolvedData.incidents.slice() : [];
-      var activeIds={}; activeIncidents.forEach(function(inc){ if(inc && inc.id) activeIds[String(inc.id)]=true; });
+      var unresolvedChecked=!!(unresolvedData && Array.isArray(unresolvedData.incidents));
       var historyIncidents=historyData && Array.isArray(historyData.incidents) ? historyData.incidents : [];
+
+      // Statuspage implementations are not uniform: some official providers
+      // expose incidents.json (including active incidents) but return 404 for
+      // incidents/unresolved.json. Never silently discard an explicitly active
+      // incident from the official incident feed when that endpoint fails.
+      // When unresolved.json succeeds, it remains the authoritative channel.
+      var activeIncidents=unresolvedChecked ? unresolvedData.incidents.slice() :
+        historyIncidents.filter(function(inc){
+          if(!inc) return false;
+          var st=explicitStatus(inc.status);
+          return !!(st && !CLOSED_EVENT_STATUSES[st]);
+        });
+
+      var activeIds={};
+      activeIncidents.forEach(function(inc){
+        if(inc && inc.id) activeIds[String(inc.id)]=true;
+      });
       var recentIncidents=historyIncidents.filter(function(inc){
         if(!inc) return false;
         if(inc.id && activeIds[String(inc.id)]) return false;
         var st=explicitStatus(inc.status);
         return !!(st && CLOSED_EVENT_STATUSES[st]);
       });
-      return normalizeResult(statuspageAdapter({activeIncidents:activeIncidents,recentIncidents:recentIncidents,_unresolvedChecked:!!unresolvedData},service,source),service,source);
+      return normalizeResult(statuspageAdapter({
+        activeIncidents:activeIncidents,
+        recentIncidents:recentIncidents,
+        _unresolvedChecked:unresolvedChecked
+      },service,source),service,source);
     }
     if (source.type==="apple-json") return normalizeResult(appleStructuredAdapter(await fetchAppleJson(source.url),service,source),service,source);
     if (source.type==="gcp") return normalizeResult(gcpAdapter(await fetchJson(source.url),service,source),service,source);

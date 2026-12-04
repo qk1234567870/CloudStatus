@@ -1,9 +1,10 @@
 /* Rendering engine and responsive service-flow layout */
-import {$,escapeHtml,formatRange} from "../core/utils.js?v=105.0.0";
-import {STATUS_LABELS,isActiveEvent} from "../core/events.js?v=105.0.0";
-import {state,runtime,catalog} from "../core/state.js?v=105.0.0";
-import {visibleServices} from "../core/query.js?v=105.0.0";
-import {render as renderCard} from "./card-template.js?v=105.0.0";
+import {$,escapeHtml,formatRange} from "../core/utils.js?v=106.0.0";
+import {STATUS_LABELS,isActiveEvent} from "../core/events.js?v=106.0.0";
+import {state,runtime,catalog} from "../core/state.js?v=106.0.0";
+import {CONFIG} from "../core/config.js?v=106.0.0";
+import {visibleServices} from "../core/query.js?v=106.0.0";
+import {render as renderCard} from "./card-template.js?v=106.0.0";
 
 export function renderSummary() {
     var loaded=state.services.filter(function(s){return !s.loading;});
@@ -31,7 +32,8 @@ export function templateContext() {
       formatReadTime:formatReadTime,
       statusLabels:STATUS_LABELS,
       isActiveEvent:isActiveEvent,
-      lastRefresh:runtime.lastRefresh
+      lastRefresh:runtime.lastRefresh,
+      globalProbeStaleMinutes:CONFIG.globalProbeStaleMinutes
     };
   }
 

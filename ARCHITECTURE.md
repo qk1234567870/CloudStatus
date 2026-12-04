@@ -472,3 +472,17 @@ Dashboard history 優先於 RSS。AWS 官方明確提醒 RSS 格式可能變更�
 - `services/*.js`：source acquisition / service-specific parsing only。
 
 Card Template 不再出現 `service.id === "aws" / "oracle" / "dmit"` 這類排序條件。是否保留 0 筆 section 只看通用 `sectionLinks` capability；事件區塊固定 `目前事件 → 最近 3 筆事件`。
+
+
+### Statuspage 未解決事件 API 容錯（v106）
+
+共用 Statuspage 解析管線：
+
+1. 優先讀取官方 `incidents/unresolved.json` 作為目前事件清單。
+2. 同時讀取官方 `incidents.json` 作為事件歷史資料。
+3. 若 `unresolved.json` 失敗但歷史 API 有資料，僅把**官方 `status` 欄位明示為未結束狀態**的 incident 放入 `activeEvents`。
+4. 歷史清單只放入**官方 `status` 明示已結束**的事件；以 ID 去除目前事件重複。
+5. 如果兩個來源都失敗，不推斷狀態；若只有歷史 API 可用、但沒有明示進行中事件，**不因此宣告健康正常**。
+6. Source Engine 負責選擇可靠資料源，Statuspage Adapter 負責事件映射，卡片事件區塊順序仍只由 `ui/card-template.js` 決定。
+
+這涵蓋 OpenAI 官方 `incidents/unresolved.json` 回傳 404，但 `incidents.json` 仍含 `identified` 進行中事件的情況。

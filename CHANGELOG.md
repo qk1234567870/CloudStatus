@@ -2,6 +2,15 @@
 
 CloudStatus 版本更新記錄。
 
+## v106.0.0
+
+- 修正 OpenAI 官方 `incidents/unresolved.json` 回傳 **404** 時，雖然 `incidents.json` 仍含 `identified` 進行中事件，CloudStatus 卻只顯示最近 3 筆已結束事件的問題。
+- `assets/core/source-engine.js`：Statuspage 雙通道新增通用容錯；當未解決 API 失敗時，只根據同一官方歷史 JSON 的**明示事件狀態**判斷 active/recent，不猜測、不把歷史資料當作健康正常；未解決 API 可用時仍優先採用。
+- `assets/parsers/statuspage.js`：事件缺少 `shortlink` 時依 Statuspage 標準事件 ID 補上官方 incident 頁面連結。
+- v105 卡片統一順序及零筆顯示規則維持不變：`目前事件 → 最近 3 筆事件`。
+- GitHub Actions 排程按要求改為 **`7 * * * *`**（每小時第 7 分鐘一次）；Telegram 全球探針的過期門檻同步由 **20 → 90 分鐘**，避免新時程下每小時約 40 分鐘被誤標「資料過期」；更新 `DEPLOYMENT.md` 與 `version.json`。
+- 全部前端 ES Module / CSS 版本同步到 `106.0.0`，快取更新為 `cloudstatus-cache-v106`。
+
 ## v105.0.0
 
 - 進一步整理事件區塊責任：**事件區塊排列完全由 `assets/ui/card-template.js` 統一管理**。

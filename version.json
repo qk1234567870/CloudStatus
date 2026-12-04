@@ -1,6 +1,6 @@
 {
   "name": "CloudStatus Pure Pages",
-  "version": "105.0.0",
+  "version": "106.0.0",
   "ui_language": "zh-TW",
   "architecture": "native-es-modules-plus-service-plugin-registry",
   "build_tool_required": false,
@@ -34,7 +34,7 @@
   ],
   "frontend_refresh_minutes": 5,
   "foreground_refresh_threshold_minutes": 2,
-  "cache_key": "cloudstatus-cache-v105",
+  "cache_key": "cloudstatus-cache-v106",
   "cache_fresh_minutes": 15,
   "cache_stale_hours": 24,
   "responsive_layout": "single-column-under-760px / natural-flow-two-columns-at-760px-plus",
@@ -46,8 +46,8 @@
     "global_probe_data": "data/telegram-global.json",
     "global_probe_provider": "Check-Host machine nodes",
     "global_probe_measurement": "TCP/443",
-    "global_probe_schedule": "07,22,37,52 minutes each hour",
-    "global_probe_interval_minutes": 15,
+    "global_probe_schedule": "07 minute each hour",
+    "global_probe_interval_minutes": 60,
     "rate_limit_429_is_telegram_outage": false,
     "regions": [
       "亞洲",
@@ -63,7 +63,8 @@
       "DC3": "Miami / North America",
       "DC4": "Amsterdam / Europe",
       "DC5": "Singapore / Asia"
-    }
+    },
+    "global_probe_stale_minutes": 90
   },
   "dmit": {
     "primary_status_source": "https://does.dmit.fail/api/v1/status",
@@ -126,7 +127,7 @@
     "DEPLOYMENT.md",
     "CHANGELOG.md"
   ],
-  "synchronized_asset_version": "105.0.0",
+  "synchronized_asset_version": "106.0.0",
   "asset_cache_busting": {
     "html_entry_assets": true,
     "service_plugin_loader": true,
@@ -188,5 +189,13 @@
     "max_recent_events": 3,
     "keep_zero_sections_when_section_links_exist": true,
     "named_service_conditions": false
+  },
+  "statuspage_fallback": {
+    "primary_active_source": "/api/v2/incidents/unresolved.json",
+    "fallback_active_source": "/api/v2/incidents.json when unresolved endpoint fails",
+    "fallback_requires_explicit_status": true,
+    "historical_events_only_explicit_closed_status": true,
+    "no_normal_status_inference_when_unresolved_endpoint_unavailable": true,
+    "affected_services": "all services using shared statuspage adapter"
   }
 }

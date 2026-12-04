@@ -2,7 +2,7 @@
 (function () {
   "use strict";
 
-  var version = "105.0.0";
+  var version = "106.0.0";
   var expectedServiceCount = 24;
 
   var manifest = [

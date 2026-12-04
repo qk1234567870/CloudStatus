@@ -342,7 +342,8 @@
     var time=probe.generatedAt ? ctx.formatRange(probe.generatedAt,null) : "";
 
     var generatedMs=probe.generatedAt ? new Date(probe.generatedAt).getTime() : 0;
-    var stale=generatedMs && !isNaN(generatedMs) && Date.now()-generatedMs>20*60*1000;
+    var probeStaleMinutes=ctx.globalProbeStaleMinutes || 90;
+    var stale=generatedMs && !isNaN(generatedMs) && Date.now()-generatedMs>probeStaleMinutes*60*1000;
 
     var regionHtml=(probe.regions||[]).map(function(region){
       var regionLabels={
@@ -387,7 +388,7 @@
           '<a href="'+esc(sourceUrl)+'" target="_blank" rel="noopener">'+esc(source.name || "機器探針")+'</a>'+
           (time?'<span>實測時間：'+esc(time)+'</span>':'')+
         '</div>'+
-        (stale?'<div class="global-probe-warning">此結果已超過 20 分鐘，請檢查排程是否仍正常執行。</div>':'')+
+        (stale?'<div class="global-probe-warning">此結果已超過 '+esc(probeStaleMinutes)+' 分鐘，請檢查排程是否仍正常執行。</div>':'')+
         '<div class="global-probe-text">DC 所在洲：北美＝DC1/DC3（邁阿密），歐洲＝DC2/DC4（阿姆斯特丹），亞洲＝DC5（新加坡）；南美、大洋洲、非洲目前沒有這 5 個主 DC 的所在地。</div>'+
         '<div class="global-probe-text">每個洲的機器探針仍會實測 DC1–DC5 全部 5 個端點；上面的 DC 標示是主 DC 實體所在地，不代表該洲使用者固定只使用該 DC。</div>'+
       '</div>';

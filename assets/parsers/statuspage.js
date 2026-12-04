@@ -1,5 +1,5 @@
-import {cleanText,lines,findDate,findAnyDate,findDateRange} from "../core/utils.js?v=105.0.0";
-import {explicitStatus,looksNoise,sortRecent,activeEventCount} from "../core/events.js?v=105.0.0";
+import {cleanText,lines,findDate,findAnyDate,findDateRange} from "../core/utils.js?v=106.0.0";
+import {explicitStatus,looksNoise,sortRecent,activeEventCount} from "../core/events.js?v=106.0.0";
 
 export function statuspageAdapter(data, service, source) {
     var activeIncidents = Array.isArray(data && data.activeIncidents) ? data.activeIncidents : [];
@@ -15,7 +15,8 @@ export function statuspageAdapter(data, service, source) {
         impact: (inc && inc.impact) || null,
         start: (inc && (inc.started_at || inc.created_at)) || null,
         end: isActive ? null : ((inc && inc.resolved_at) || null),
-        url: (inc && (inc.shortlink || inc.url)) || service.page,
+        url: (inc && (inc.shortlink || inc.url)) ||
+          (inc && inc.id && service.page ? String(service.page).replace(/\/$/, "") + "/incidents/" + encodeURIComponent(inc.id) : service.page),
         sourceLabel: source.label
       };
     }

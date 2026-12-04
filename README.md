@@ -317,3 +317,8 @@ Settings
 > 不推斷、不造假、不硬湊事件。
 
 CloudStatus 只顯示來源能明確支持的狀態與事件資料。
+
+
+## Statuspage 進行中事件備援（v106）
+
+Cloudflare、GitHub、OpenAI、Equinix 等共用 Statuspage 事件管線。若官方 `incidents/unresolved.json` 失敗，會依同站 `incidents.json` 的**明示事件狀態**還原目前事件，避免把 `identified` / `investigating` 事件漏掉；沒有明示狀態不推論。卡片區塊仍一律「目前事件 → 最近 3 筆事件」。GitHub Actions 全球 Telegram 探針每小時第 7 分鐘執行一次，90 分鐘以上才標示全球探針資料過期。

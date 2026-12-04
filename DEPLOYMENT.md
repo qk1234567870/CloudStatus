@@ -36,22 +36,15 @@ CloudStatus Deploy + Telegram Probe
 
 ### Schedule
 
-Telegram 全球探針每 15 分鐘執行一次：
+Telegram 全球探針每小時第 7 分鐘執行一次：
 
 ```cron
-7-52/15 * * * *
+7 * * * *
 ```
 
-也就是每小時：
+也就是每日每小時的 `HH:07`，避開整點排程高峰。GitHub Actions 排程觸發時間可能因平台負載而延後，並非秒級定時。
 
-```text
-07
-22
-37
-52
-```
-
-使用錯峰時間避免整點排程高峰。
+由於排程改為每小時一次，Telegram 全球探針的「資料過期」門檻同步由 20 分鐘調整為 **90 分鐘**（`CONFIG.globalProbeStaleMinutes`）；瀏覽器本地 5 分鐘服務刷新不受影響。
 
 ### Manual
 
